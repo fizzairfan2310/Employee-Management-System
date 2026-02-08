@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Employee;
+use Illuminate\Http\Request;
+
+class EmployeeController extends Controller
+{
+    public function index()
+    {
+        $employees = Employee::latest()->get();
+        return view('employees.index', compact('employees'));
+    }
+
+    public function create()
+    {
+        return view('employees.create');
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name'       => 'required|string|max:100',
+            'email'      => 'required|email|unique:employees,email',
+            'gender'     => 'required|in:Male,Female,Other',
+            'department' => 'required|string|max:100',
+            'salary'     => 'required|numeric|min:0',
+        ]);
+
+        Employee::create($validated);
+
+        return redirect()->route('employees.index')
+            ->with('success', 'Employee registered successfully!');
+    }
+
+    public function edit(Employee $employee)
+    {
+        return view('employees.edit', compact('employee'));
+    }
+
+    public function update(Request $request, Employee $employee)
+    {
+        $validated = $request->validate([
+            'name'       => 'required|string|max:100',
+            'email'      => 'required|email|unique:employees,email,' . $employee->id,
+            'gender'     => 'required|in:Male,Female,Other',
+            'department' => 'required|string|max:100',
+            'salary'     => 'required|numeric|min:0',
+        ]);
+
+        $employee->update($validated);
+
+        return redirect()->route('employees.index')
+            ->with('success', 'Employee updated successfully!');
+    }
+
+    public function destroy(Employee $employee)
+    {
+        $employee->delete();
+        return redirect()->route('employees.index')
+            ->with('success', 'Employee deleted successfully!');
+    }
+}
